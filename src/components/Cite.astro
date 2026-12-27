@@ -1,0 +1,7 @@
+---
+import { byId, epLabel, cnDate, transcriptUrl } from '../lib/data';
+interface Props { id: string; title?: boolean }
+const { id, title } = Astro.props; const e = byId.get(id);
+const data = e && JSON.stringify([e.id, epLabel(e), e.t, cnDate(e.d) + (e.e ? '前后' : ''), e.bv || '', e.yt || '', e.x ? '1' : '']);
+---
+{e && <a class="cite" href={transcriptUrl(id)} data-ep={data} title={e.t}>{epLabel(e)}{title && `：${e.t}`}</a>}

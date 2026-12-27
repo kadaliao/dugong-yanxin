@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro'; import Scene from '../components/Scene.astro'; import { themes } from '../lib/data';
+const all = themes.flatMap((t) => t.data.events.map((e) => ({ e, t }))).filter((x) => x.e.photo).sort((a, b) => b.e.date.localeCompare(a.e.date));
+---
+<Base title="现场 | 督工岩芯" desc="马督工谈过的真实事件：发生了什么，他怎么看，配真实照片。">
+  <header class="wrap top"><h1 class="draft d1">现场</h1><p>他评论过的 {all.length} 件真实的事，从近到远。照片是真实拍摄的地点、设备或当事机构，不一定拍于事发当时，图注写明了拍的是什么。</p></header>
+  <div class="wrap list">{all.map(({ e, t }) => <Scene e={e} color={t.color} theme={t} />)}</div>
+</Base>
+<style>.top { padding-top: 60px; } .top p { max-width: var(--col); color: var(--ink-2); margin-top: 20px; } .list { display: grid; gap: 110px; padding-top: 80px; }</style>

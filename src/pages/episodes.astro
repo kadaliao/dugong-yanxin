@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro'; import { episodes } from '../lib/data'; import { THEMES } from '../lib/themes';
+const series = [...new Set(episodes.map((e) => e.s))]; const years = [...new Set(episodes.map((e) => e.d?.slice(0, 4)).filter((y) => !!y))].sort().reverse();
+---
+<Base title="全部节目 | 督工岩芯" desc="按主题、栏目、年份和标题查找睡前消息、参考信息、高见等全部节目。">
+  <header class="wrap top"><h1 class="draft d1">全部节目</h1>
+    <form id="f" class="form"><label class="q">标题或期号<input type="search" name="q" placeholder="比如：独山，或 541" autocomplete="off" /></label>
+      <label>栏目<select name="s"><option value="">全部栏目</option>{series.map((s) => <option>{s}</option>)}</select></label>
+      <label>年份<select name="y"><option value="">全部年份</option>{years.map((y) => <option>{y}</option>)}</select></label>
+      <label>主题<select name="theme"><option value="">全部主题</option>{THEMES.map((t) => <option value={t.slug}>{t.name}</option>)}</select></label>
+      <label>排序<select name="o"><option value="">从新到旧</option><option value="old">从旧到新</option><option value="view">B 站播放最多</option></select></label></form>
+    <p id="n" class="sub" role="status"></p></header>
+  <ul id="list" class="wrap" data-themes={JSON.stringify(Object.fromEntries(THEMES.map((t) => [t.slug, [t.short, t.color]])))}></ul>
+  <div class="wrap more"><button class="btn quiet" id="more" type="button" hidden>再显示 80 条</button></div>
+</Base>
+<style is:global>
+  .top { padding-top: 60px; } .form { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 16px; margin: 36px 0 18px; } .form label { display: grid; gap: 4px; font-size: .92rem; } .form input, .form select { width: 100%; height: 48px; padding: 0 12px; font: 400 1rem var(--text); color: var(--ink); background: var(--raise); border: 1px solid var(--line); border-radius: 0; }
+  #list li { display: grid; grid-template-columns: 14px 7.5rem minmax(0, 1fr) auto; gap: 0 18px; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--line); } #list i { align-self: stretch; margin: -13px 0; } #list button { text-align: left; font-weight: 500; } #list button:hover { text-decoration: underline; } #list .m { font-size: .875rem; color: var(--ink-2); white-space: nowrap; } .more { margin-top: 36px; }
+  @media (max-width: 900px) { .form { grid-template-columns: 1fr 1fr; } .form .q { grid-column: 1 / -1; } #list li { grid-template-columns: 10px minmax(0, 1fr); } #list i { grid-row: 1 / 4; } #list li > :not(i) { grid-column: 2; } }
+</style>
+<script>
+  import type { Ep } from '../lib/data';
+  const form = document.getElementById('f') as HTMLFormElement, list = document.getElementById('list')!, more = document.getElementById('more')!, stat = document.getElementById('n')!;
+  const T = JSON.parse(list.dataset.themes!) as Record<string, [string, string]>; const all = (await (await fetch('/episodes.json')).json()) as Ep[];
+  const q = new URLSearchParams(location.search); for (const [k, v] of q) { const e = form.elements.namedItem(k) as HTMLInputElement | null; if (e) e.value = v; }
+  let hit: Ep[] = [], at = 0; const cn = (e: Ep) => (e.d ? e.d.split('-').map(Number).join('.') + (e.e ? ' 前后' : '') : '日期不详');
+  const row = (e: Ep) => {
+    const li = document.createElement('li'), c = document.createElement('i'), a = document.createElement('span'), b = document.createElement('button'), m = document.createElement('span'), label = e.n ? `第 ${e.n} 期` : e.l || e.s;
+    c.style.background = e.th ? T[e.th[0]][1] : 'var(--void)'; a.className = m.className = 'm'; a.textContent = e.n ? label : e.s; b.type = 'button'; b.textContent = e.t; b.dataset.ep = JSON.stringify([e.id, label, e.t, cn(e), e.bv || '', e.yt || '', e.x ? '1' : '']);
+    m.textContent = [(e.th || []).map((t) => T[t][0]).join('、'), e.x ? '已下架' : '', e.v ? `${Math.round(e.v / 1e4)} 万播放` : '', cn(e)].filter(Boolean).join('　'); li.append(c, a, b, m); return li;
+  };
+  const page = () => { list.append(...hit.slice(at, at + 80).map(row)); at += 80; more.hidden = at >= hit.length; };
+  const run = () => {
+    const d = Object.fromEntries(new FormData(form)) as Record<string, string>, k = d.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    hit = all.filter((e) => (!d.s || e.s === d.s) && (!d.y || e.d?.startsWith(d.y)) && (!d.theme || e.th?.includes(d.theme)) && k.every((w) => (/^\d+$/.test(w) && String(e.n ?? '') === w) || e.t.toLowerCase().includes(w)));
+    if (d.o === 'old') hit.reverse(); if (d.o === 'view') hit.sort((a, b) => (b.v || 0) - (a.v || 0)); at = 0; list.replaceChildren(); page();
+    stat.textContent = hit.length ? `找到 ${hit.length} 条` : '没有匹配的节目。换个词，或者把筛选条件放宽一些。';
+    const u = new URLSearchParams(Object.entries(d).filter(([, v]) => v)); history.replaceState(null, '', u.size ? `?${u}` : location.pathname);
+  };
+  form.addEventListener('input', run); form.addEventListener('submit', (e) => e.preventDefault()); more.addEventListener('click', page); run();
+</script>

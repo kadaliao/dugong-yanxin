@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro'; import { themes } from '../../lib/data'; import { THEMES } from '../../lib/themes';
+---
+<Base title="十二个主题 | 督工岩芯">
+  <section class="wrap top"><h1 class="draft d1">十二个主题</h1></section>
+  <ul class="wrap grid">{themes.map((t) => <li><a href={`/themes/${t.slug}`}><img src={`/img/themes/${t.slug}.webp`} width="1200" height="800" alt="" /><h2 class="draft d3">{t.name}</h2><p>{t.data.oneLine}</p><canvas class="strip" data-theme={THEMES.findIndex((x) => x.slug === t.slug)}></canvas></a></li>)}</ul>
+</Base>
+<style>
+  .top { padding-top: 60px; } .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); gap: 70px 5vw; margin-top: 56px; }
+  a { text-decoration: none; display: block; } a:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; } h2 { margin-top: 18px; } p { color: var(--ink-2); margin: 4px 0 14px; min-height: 3.6em; } .strip { height: 30px; }
+</style>

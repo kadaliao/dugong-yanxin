@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro'; import Cite from '../../components/Cite.astro'; import Scene from '../../components/Scene.astro';
+import { themes, episodes, byId, cnDate } from '../../lib/data'; import { THEMES } from '../../lib/themes';
+export const getStaticPaths = () => themes.map((t, i) => ({ params: { slug: t.slug }, props: { t, next: themes[(i + 1) % themes.length] } }));
+const { t, next } = Astro.props; const d = t.data; const count = episodes.filter((e) => e.th?.includes(t.slug)).length;
+---
+<Base title={`${t.name} | 督工岩芯`} desc={d.oneLine} image={`/img/themes/${t.slug}.webp`}>
+  <div style={`--c:${t.color}`}>
+    <header class="wrap head">
+      <div><h1 class="draft d2">{t.name}</h1><p class="draft d3 one">{d.oneLine}</p></div>
+      <img src={`/img/themes/${t.slug}.webp`} width="1200" height="800" alt="" />
+    </header>
+    <div class="wrap band"><canvas class="strip" data-theme={THEMES.findIndex((x) => x.slug === t.slug)}></canvas><p class="small sub">亮起的层是谈到这个主题的睡前消息，全站共 {count} 条相关节目。</p></div>
+    <section class="wrap sum"><p>{d.summary}</p></section>
+
+    <section class="wrap args">
+      <h2 class="draft d2">他的主张和理由</h2>
+      {d.arguments.map((a) => <article><h3 class="draft d3">{a.claim}</h3><div><p>{a.reasoning}</p>
+        {a.quote && <blockquote><p class="quote">“{a.quote.text}”</p><Cite id={a.quote.id} title /></blockquote>}
+        <div class="cites">{a.cites.map((c) => <Cite id={c} />)}</div></div></article>)}
+    </section>
+
+    <section class="wrap evo">
+      <h2 class="draft d2">这些想法怎么变过来的</h2>
+      <ol>{d.evolution.map((e) => <li><p class="draft when">{cnDate(e.date)}</p><div><p>{e.text}</p><Cite id={e.id} title /></div></li>)}</ol>
+    </section>
+
+    <section class="wrap dis">
+      <h2 class="draft d2">反对意见</h2>
+      {d.disputes.map((x) => <article><div><h3>有人反对</h3><p>{x.objection}</p></div><div><h3>他怎么回应</h3><p>{x.response}</p><div class="cites">{(x.cites || []).map((c) => <Cite id={c} />)}</div></div></article>)}
+    </section>
+
+    <section class="wrap ev"><h2 class="draft d2">具体的事</h2>{d.events.map((e) => <Scene e={e} color={t.color} />)}</section>
+
+    <section class="wrap ess">
+      <h2 class="draft d2">如果只看五期</h2>
+      <ol>{d.essential.map((id, i) => { const e = byId.get(id)!; return <li><p class="draft d3">{e.t}</p><p>{d.essentialWhy[i]}</p><Cite id={id} /></li>; })}</ol>
+      <div class="go"><a class="btn" href={`/episodes?theme=${t.slug}`}>看这个主题的全部节目</a><a class="btn quiet" href={`/themes/${next.slug}`}>下一个主题：{next.name}</a></div>
+    </section>
+  </div>
+</Base>
+<style>
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 4vw; align-items: center; padding-top: 28px; } .head h1 { font-size: clamp(2.9rem, 6vw, 5.8rem); } .one { color: var(--ink-2); margin-top: 22px; }
+  .band { margin-top: 20px; } .band .strip { height: 70px; } .band p { margin-top: 8px; }
+  .sum { padding-top: 70px; } .sum p { max-width: 46rem; font-size: 1.16rem; line-height: 1.95; }
+  section h2 { margin-bottom: 48px; } .args, .evo, .dis, .ev, .ess { padding-top: 130px; }
+  .args article { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px 6vw; padding: 34px 0 40px; border-top: 1px solid var(--line); } .args article p { max-width: var(--col); } blockquote { margin: 24px 0 18px; padding: 4px 0 4px 22px; border-left: 10px solid var(--c); } .args .cites { margin-top: 14px; }
+  .evo ol { position: relative; } .evo li { display: grid; grid-template-columns: 11rem 34px minmax(0, 1fr); gap: 0 26px; } .evo li::before { content: ''; grid-column: 2; grid-row: 1; background: var(--c); border-block: 1px solid var(--ground); } .evo li:nth-child(even)::before { filter: brightness(.82); } .evo .when { grid-column: 1; grid-row: 1; font-size: 1.4rem; text-align: right; padding: 22px 0; } .evo li > div { grid-column: 3; padding: 20px 0 30px; max-width: var(--col); }
+  .dis article { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 6vw; padding: 30px 0 36px; border-top: 1px solid var(--line); } .dis h3 { font-size: 1rem; font-weight: 600; } .dis p { max-width: var(--col); } .dis .cites { margin-top: 10px; }
+  .ev { display: grid; gap: 84px; } .ev h2 { margin-bottom: -30px; }
+  .ess ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 40px 4vw; } .ess li { border-top: 6px solid var(--c); padding-top: 14px; } .ess li p + p { color: var(--ink-2); margin: 8px 0; } .go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 56px; }
+  @media (max-width: 900px) { .head, .args article, .dis article { grid-template-columns: 1fr; } .head img { order: -1; } .args, .evo, .dis, .ev, .ess { padding-top: 90px; } section h2 { margin-bottom: 28px; } .evo li { grid-template-columns: 18px minmax(0, 1fr); gap: 0 18px; } .evo li::before { grid-column: 1; grid-row: 1 / 3; } .evo .when { grid-column: 2; text-align: left; padding: 16px 0 0; } .evo li > div { grid-column: 2; padding: 4px 0 26px; } }
+</style>

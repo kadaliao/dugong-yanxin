@@ -1,0 +1,39 @@
+---
+import '../styles/global.css';
+interface Props { title: string; desc?: string; image?: string }
+const { title, desc = '把马督工和《睡前消息》七年节目整理成一份思想岩芯：12 个主题，每条观点都能查到是哪一期说的。', image = '/img/og.jpg' } = Astro.props;
+const nav = [['/themes', '主题'], ['/revisions', '合订本'], ['/scenes', '现场'], ['/episodes', '全部节目'], ['/about', '关于']];
+const here = Astro.url.pathname.replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title><meta name="description" content={desc} />
+  <meta property="og:title" content={title} /><meta property="og:description" content={desc} /><meta property="og:image" content={new URL(image, Astro.site)} /><meta property="og:type" content="website" /><meta property="og:locale" content="zh_CN" /><meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/fonts/yanxin-fangsong.woff2" as="font" type="font/woff2" crossorigin />
+  <script is:inline>
+    (() => { let s; try { s = localStorage.getItem('lamp'); } catch {} if (s ? s === 'off' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.night = ''; })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="bar">
+    <a class="brand" href="/">督工岩芯</a>
+    <nav aria-label="主导航">{nav.map(([h, t]) => <a href={h} aria-current={here.startsWith(h) ? 'page' : undefined}>{t}</a>)}</nav>
+    <button class="lamp" type="button" id="lamp"><i></i><span class="off">关灯</span><span class="on">开灯</span></button>
+  </header>
+  <main id="main"><slot /></main>
+  <footer>
+    <div class="cols">
+      <div><p class="draft">督工岩芯</p><p>粉丝自制的非官方资料站，与马前卒工作室、睡前消息编辑部没有关系。观点概括由本站根据公开节目整理，可能有误，以原节目为准。</p></div>
+      <ul><li><a href="https://space.bilibili.com/316568752">马督工的 B 站主页</a></li><li><a href="https://archive.bedtime.news">社区文稿存档站</a></li><li><a href="/about#photo">图片来源与授权</a></li><li><a href="/about#fix">发现错误怎么办</a></li></ul>
+    </div>
+  </footer>
+  <div id="ep-pop" popover></div>
+  <script>
+    import '../scripts/site.ts';
+  </script>
+</body>
+</html>

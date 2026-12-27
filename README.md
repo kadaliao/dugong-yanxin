@@ -1,0 +1,37 @@
+# 督工岩芯
+
+把马督工（马前卒 / 任冲昊）和《睡前消息》七年的节目，整理成一份能查出处的思想资料站。每期节目是岩芯里的一层：颜色是主题，厚度是文稿长度，断口是停更。
+
+粉丝自制，与马前卒工作室、睡前消息编辑部没有关系。
+
+## 运行
+
+    pnpm install
+    pnpm dev                                  # 本地开发
+    SITE_URL=https://你的域名 pnpm build       # 产物在 dist/，纯静态，任何静态托管都能放
+    pnpm check                                # 类型检查
+
+## 内容在哪
+
+| 位置 | 内容 |
+|---|---|
+| `src/data/episodes.json` | 1835 条节目的标题、日期、链接、主题（不含文稿） |
+| `src/data/themes/*.json` | 12 个主题的概括、主张、变化、争议、事件 |
+| `src/data/turns.json`、`method.json`、`stops.json` | 首页的观点变化、思路、岩芯旁注 |
+| `src/data/photos.json` | 现场照片的作者、授权和图注，由脚本生成 |
+| `src/lib/themes.ts` | 主题名称、颜色，以及停更区间 |
+
+## 改内容
+
+1. 主题正文先改 `.research/themes/`，再跑 `python3 scripts/check_themes.py .`。它会逐字核对引用，然后**覆盖** `src/data/themes/`。
+2. 加照片：在 `scripts/picks.json` 里写 `"主题/事件名": ["File:维基共享文件名.jpg", "图注"]`，再跑 `uv run --with pillow python scripts/photos_get.py . <候选目录>`。
+3. 改过标题类文案后重建字体：`uv run --with fonttools --with brotli python scripts/build_font.py .`
+
+`.research/` 里是文稿原文和中间数据，只在本机用，不进仓库、不发布。
+
+## 来源与授权
+
+- 节目目录和文稿：社区维护的睡前消息文稿存档，站内只放概括、短引文和原文链接。
+- 照片：维基共享资源，逐张署名，见 `/about#photo`。
+- 标题字体：朱雀仿宋（SIL OFL 1.1）压窄后取子集。
+- 12 张主题插图由 AI 生成，提示词在 `art/prompts/`。

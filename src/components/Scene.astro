@@ -1,0 +1,18 @@
+---
+import Cite from './Cite.astro'; import type { Theme } from '../lib/data'; import { cnDate } from '../lib/data';
+interface Props { e: Theme['events'][number]; color: string; theme?: { slug: string; name: string } } const { e, color, theme } = Astro.props; const p = e.photo;
+---
+<article class:list={['scene', { plain: !p }]} id={e.name} style={`--c:${color}`}>
+  {p && <figure><img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" /><figcaption class="small sub">{p.alt}。摄影：<a href={p.page}>{p.author}</a>，{p.licenseUrl ? <a href={p.licenseUrl}>{p.license}</a> : p.license}</figcaption></figure>}
+  <div>
+    <p class="sub small">{cnDate(e.date)}，{e.place}</p><h3 class="draft d3">{e.name}</h3>
+    <p>{e.facts}</p><p class="take"><b>他的看法</b>{e.take}</p>
+    <div class="cites">{e.cites.map((c) => <Cite id={c} />)}{theme && <a class="cite" href={`/themes/${theme.slug}`}>主题：{theme.name}</a>}</div>
+  </div>
+</article>
+<style>
+  .scene { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 24px 5vw; align-items: start; } .scene.plain { grid-template-columns: minmax(0, 46rem); }
+  img { width: 100%; max-height: 74vh; object-fit: cover; background: var(--void); } figcaption { margin-top: 8px; } h3 { margin: 4px 0 14px; } p { max-width: var(--col); }
+  .take { margin: 18px 0 12px; padding-top: 14px; border-top: 6px solid var(--c); } .take b { display: block; font-weight: 600; }
+  @media (max-width: 900px) { .scene { grid-template-columns: 1fr; } }
+</style>

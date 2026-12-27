@@ -1,0 +1,7 @@
+node_modules
+dist
+.astro
+.research
+art/raw
+art/font
+.DS_Store
