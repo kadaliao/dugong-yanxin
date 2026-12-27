@@ -27,11 +27,20 @@
 
 | 位置 | 内容 |
 |---|---|
-| `src/data/episodes.json` | 1835 条节目的标题、日期、链接、主题（不含文稿） |
+| `src/data/episodes.json` | 全部节目的标题、日期、链接、主题（不含文稿），每天自动更新 |
+| `scripts/keywords.json` | 给节目归主题用的关键词 |
 | `src/data/themes/*.json` | 12 个主题的概括、主张、变化、争议、事件 |
 | `src/data/turns.json`、`method.json`、`stops.json` | 首页的观点变化、思路、岩芯旁注 |
 | `src/data/photos.json` | 现场照片的作者、授权和图注，由脚本生成 |
 | `src/lib/themes.ts` | 主题名称、颜色，以及停更区间 |
+
+## 每天自动更新
+
+`.github/workflows/update.yml` 每天北京时间 23:37 运行 `scripts/update.py`：读社区文稿存档，把新节目加进 `episodes.json`，检查和构建都通过才提交并发布；没有变化就什么都不做。存档数据不正常时（比如条目大量消失）会报错停下，线上保持原样。
+
+- 手动跑：`gh workflow run update.yml`，或在本机 `python3 scripts/update.py .`。
+- 只更新目录。主题里的主张、引文、观点变化和停更区间（`src/lib/themes.ts` 的 `GAPS`）仍要人工改。
+- 仓库连续 60 天没有提交时，GitHub 会停掉定时任务，到仓库的 Actions 页面重新启用即可。
 
 ## 改内容
 

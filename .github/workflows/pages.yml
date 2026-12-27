@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:            # update.yml 更新目录后调用
 
 permissions:
   contents: read
@@ -22,6 +23,8 @@ jobs:
       BASE_PATH: /${{ github.event.repository.name }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main           # 被 update.yml 调用时，要取刚提交的版本
       - uses: pnpm/action-setup@v4
         with:
           version: 8.7.5

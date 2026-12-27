@@ -1,0 +1,59 @@
+name: 每天更新节目目录
+
+on:
+  schedule:
+    - cron: '37 15 * * *'   # 北京时间每天 23:37，存档一般在节目当晚 23 点前更新
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.catalog.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - id: catalog
+        run: python3 scripts/update.py .
+      - if: steps.catalog.outputs.changed == 'true'
+        uses: pnpm/action-setup@v4
+        with:
+          version: 8.7.5
+      - if: steps.catalog.outputs.changed == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - if: steps.catalog.outputs.changed == 'true'
+        name: 检查和构建，不通过就不提交
+        run: pnpm install --frozen-lockfile && pnpm check && pnpm build
+      - if: steps.catalog.outputs.changed == 'true'
+        name: 提交
+        env:
+          TOKEN: ${{ github.token }}
+          MESSAGE: ${{ steps.catalog.outputs.message }}
+        run: |
+          git config user.name 'Kada Liao'
+          git config user.email 'kadaliao@gmail.com'
+          git commit -m "$MESSAGE" -- src/data/episodes.json
+          git push "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
+
+  publish:                    # 流程里的推送不会触发 pages.yml，所以直接调用它
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
