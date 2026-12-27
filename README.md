@@ -39,6 +39,15 @@
 
 `.research/` 里是文稿原文和中间数据，只在本机用，不进仓库、不发布。
 
+## 介绍视频
+
+`video/` 里是网站介绍视频（93 秒，1080p60）的全部源文件。画面是真实页面逐帧渲染的，旁白是合成语音，配乐和音效由 `audio.py` 生成。
+
+    pnpm build                          # 先出网站
+    cd video && pnpm install --ignore-workspace && sh build.sh   # 成片在 video/out/
+
+改旁白：改 `script.json` 的字幕，换掉 `vo/` 里对应的录音，再跑 `build.sh`。镜头和时间表在 `stage.js`；抽查某几秒的画面用 `node render.mjs still 12 40`。
+
 ## 来源与授权
 
 - 节目目录和文稿：社区维护的睡前消息文稿存档，站内只放概括、短引文和原文链接。
