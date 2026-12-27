@@ -4,6 +4,8 @@
 
 在线看：https://kadaliao.github.io/dugong-yanxin/
 
+介绍视频（B 站，93 秒）：https://www.bilibili.com/video/BV1TR25zRErd/
+
 粉丝自制，与马前卒工作室、睡前消息编辑部没有关系。
 
 ## 运行
@@ -41,12 +43,12 @@
 
 ## 介绍视频
 
-`video/` 里是网站介绍视频（93 秒，1080p60）的全部源文件。画面是真实页面逐帧渲染的，旁白是合成语音，配乐和音效由 `audio.py` 生成。
+已发布在 B 站：https://www.bilibili.com/video/BV1TR25zRErd/ 。`video/` 里是这个视频（93 秒，1080p60）的全部源文件。画面是真实页面逐帧渲染的，旁白是合成语音，配乐和音效由 `audio.py` 生成。
 
     pnpm build                          # 先出网站
     cd video && pnpm install --ignore-workspace && sh build.sh   # 成片在 video/out/
 
-改旁白：改 `script.json` 的字幕，换掉 `vo/` 里对应的录音，再跑 `build.sh`。镜头和时间表在 `stage.js`；抽查某几秒的画面用 `node render.mjs still 12 40`。
+改旁白：改 `script.json` 的字幕，换掉 `vo/` 里对应的录音，再跑 `build.sh`。镜头和时间表在 `stage.js`；抽查某几秒的画面用 `node render.mjs still 12 40`。封面用 `node cover.mjs <网站地址>` 生成（比如 `pnpm preview` 起的本地地址），输出 `out/cover.jpg`。
 
 ## 来源与授权
 
