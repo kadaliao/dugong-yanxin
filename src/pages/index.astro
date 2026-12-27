@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'; import Cite from '../components/Cite.astro';
-import { themes, episodes, main, byId, cnDate } from '../lib/data'; import { THEMES, GAPS } from '../lib/themes';
+import { themes, episodes, main, byId, cnDate } from '../lib/data'; import { url } from '../lib/url'; import { THEMES, GAPS } from '../lib/themes';
 import stops from '../data/stops.json'; import method from '../data/method.json'; import turns from '../data/turns.json';
 const last = main.at(-1)!; const scenes = themes.flatMap((t) => t.data.events.filter((e) => e.photo).map((e) => ({ ...e, theme: t })));
 const pick = (stops.scenes as string[]).map((n) => scenes.find((s) => s.name === n)).filter((s) => !!s);
@@ -14,11 +14,11 @@ const boot = JSON.stringify({ gaps: GAPS, colors: THEMES.map((t) => t.color), na
       <div class="hero" id="hero">
         <h1 class="draft d1">七年讲过的话，<br />都压在这根岩芯里</h1>
         <p>马督工的《睡前消息》从 2019 年播到今天。每期是一层，颜色是主题，厚度是那期说了多少话。往下滚，钻到他最早的想法。</p>
-        <div class="acts"><a class="btn" href="#bedrock">跳过，直接看思想</a><a class="btn quiet" href="/themes">按主题看</a></div>
+        <div class="acts"><a class="btn" href="#bedrock">跳过，直接看思想</a><a class="btn quiet" href={url('/themes')}>按主题看</a></div>
       </div>
       <div class="read" id="read" hidden>
         <p class="draft no" id="r-no"></p><p class="meta sub"><i id="r-dot"></i><span id="r-meta"></span></p><p class="ti" id="r-ti"></p>
-        <a class="btn quiet" id="r-go" href="/episodes">打开这一期</a>
+        <a class="btn quiet" id="r-go" href={url('/episodes')}>打开这一期</a>
       </div>
       <ol class="notes" id="notes">
         {stops.stops.map((s) => { const e = byId.get(s.id)!; return <li data-n={e.n}><p class="sub small">{cnDate(e.d)}</p><p class="draft">{s.title}</p><p class="small">{s.text}</p><Cite id={s.id} /></li>; })}
@@ -38,8 +38,8 @@ const boot = JSON.stringify({ gaps: GAPS, colors: THEMES.map((t) => t.color), na
     <h2 class="draft d2">十二个主题</h2>
     <p class="lead">长条是整根岩芯，左边最早，右边最新，空白是停更。亮起来的，是谈到这个主题的那些期。</p>
     <div class="split">
-      <div class="view" aria-hidden="true">{themes.map((t, i) => <img src={`/img/themes/${t.slug}.webp`} width="1200" height="800" alt="" loading="lazy" class:list={[{ on: i === 0 }]} />)}</div>
-      <ul>{themes.map((t) => <li><a href={`/themes/${t.slug}`}><img src={`/img/themes/${t.slug}.webp`} width="1200" height="800" alt="" loading="lazy" /><span class="draft d3">{t.name}</span><span class="one">{t.data.oneLine}</span><canvas class="strip" data-theme={THEMES.findIndex((x) => x.slug === t.slug)}></canvas></a></li>)}</ul>
+      <div class="view" aria-hidden="true">{themes.map((t, i) => <img src={url(`/img/themes/${t.slug}.webp`)} width="1200" height="800" alt="" loading="lazy" class:list={[{ on: i === 0 }]} />)}</div>
+      <ul>{themes.map((t) => <li><a href={url(`/themes/${t.slug}`)}><img src={url(`/img/themes/${t.slug}.webp`)} width="1200" height="800" alt="" loading="lazy" /><span class="draft d3">{t.name}</span><span class="one">{t.data.oneLine}</span><canvas class="strip" data-theme={THEMES.findIndex((x) => x.slug === t.slug)}></canvas></a></li>)}</ul>
     </div>
   </section>
 
@@ -47,20 +47,20 @@ const boot = JSON.stringify({ gaps: GAPS, colors: THEMES.map((t) => t.color), na
     <h2 class="draft d2">他也改过主意</h2>
     <p class="lead">他常说不怕别人翻合订本。我们就翻了，这几处变化最大。下面写的是大意，不是原话。</p>
     <ol>{turns.map((t) => <li style={`--c:${THEMES.find((x) => x.slug === t.theme)!.color}`}><div><p class="sub small">{cnDate(t.before.date)}</p><p class="draft d3">{t.before.text}</p><Cite id={t.before.id} /></div><div><p class="sub small">{cnDate(t.after.date)}</p><p class="draft d3">{t.after.text}</p><Cite id={t.after.id} /></div></li>)}</ol>
-    <a class="btn" href="/revisions">翻开完整合订本</a>
+    <a class="btn" href={url('/revisions')}>翻开完整合订本</a>
   </section>
 
   <section class="scenes wrap">
     <h2 class="draft d2">他谈过的真实现场</h2>
     <p class="lead">照片都是真实拍摄，来自开放授权的图库。点开看事情经过和他的判断。</p>
-    <div class="mosaic">{pick.map((s) => <a href={`/scenes#${encodeURIComponent(s.name)}`}><img src={s.photo!.src} width={s.photo!.w} height={s.photo!.h} alt={s.photo!.alt} loading="lazy" /><span>{s.name}</span></a>)}</div>
-    <a class="btn" href="/scenes">看全部现场</a>
+    <div class="mosaic">{pick.map((s) => <a href={url(`/scenes#${encodeURIComponent(s.name)}`)}><img src={s.photo!.src} width={s.photo!.w} height={s.photo!.h} alt={s.photo!.alt} loading="lazy" /><span>{s.name}</span></a>)}</div>
+    <a class="btn" href={url('/scenes')}>看全部现场</a>
   </section>
 
   <section class="all wrap">
     <h2 class="draft d2">{episodes.length} 条节目，都能查</h2>
     <p class="lead">除了睡前消息第 1 到 {last.n} 期，还收了参考信息、高见、讲点黑话、产经破壁机和直播问答。</p>
-    <canvas class="strip big"></canvas><a class="btn" href="/episodes">查找节目</a>
+    <canvas class="strip big"></canvas><a class="btn" href={url('/episodes')}>查找节目</a>
   </section>
 </Base>
 

@@ -2,6 +2,8 @@
 
 把马督工（马前卒 / 任冲昊）和《睡前消息》七年的节目，整理成一份能查出处的思想资料站。每期节目是岩芯里的一层：颜色是主题，厚度是文稿长度，断口是停更。
 
+在线看：https://kadaliao.github.io/dugong-yanxin/
+
 粉丝自制，与马前卒工作室、睡前消息编辑部没有关系。
 
 ## 运行
@@ -10,6 +12,12 @@
     pnpm dev                                  # 本地开发
     SITE_URL=https://你的域名 pnpm build       # 产物在 dist/，纯静态，任何静态托管都能放
     pnpm check                                # 类型检查
+
+## 部署
+
+线上：https://kadaliao.github.io/dugong-yanxin/ 。推到 `main` 后由 `.github/workflows/pages.yml` 自动检查、构建并发布。
+
+部署到子路径时加 `BASE_PATH`，比如 `SITE_URL=https://kadaliao.github.io BASE_PATH=/dugong-yanxin pnpm build`。站内地址一律用 `src/lib/url.ts` 的 `url()` 生成，不要直接写 `/xxx`，否则在子路径下会断。
 
 ## 内容在哪
 

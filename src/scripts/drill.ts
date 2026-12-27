@@ -1,4 +1,5 @@
 import { Core, type Layer } from './core';
+import { url } from '../lib/url';
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const sec = $('drill'), boot = JSON.parse(sec.dataset.boot!), hero = $('hero'), read = $('read'), tip = $('tip'), canvas = $<HTMLCanvasElement>('core');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, small = () => innerWidth <= 900;
@@ -6,7 +7,7 @@ type Row = Layer & { bv?: string; yt?: string; x?: 1 };
 const cn = (d: string) => { const [y, m, k] = d.split('-'); return `${y} 年 ${+m} 月 ${+k} 日`; };
 
 (async () => {
-  const rows = (await (await fetch('/core.json')).json()) as Row[];
+  const rows = (await (await fetch(url('/core.json'))).json()) as Row[];
   let core: Core; try { core = new Core(canvas, rows, boot.gaps, boot.colors); } catch { sec.style.height = 'auto'; return; }
   const span = () => sec.offsetHeight - innerHeight, HEAD = 0.05;
   const depth = () => { const p = Math.min(1, Math.max(0, scrollY / span())); return Math.max(0, (p - HEAD) / (1 - HEAD)) * core.length; };

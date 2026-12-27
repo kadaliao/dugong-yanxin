@@ -1,3 +1,4 @@
+import { url } from '../lib/url';
 const root = document.documentElement;
 document.getElementById('lamp')!.addEventListener('click', () => {
   const off = !('night' in root.dataset);
@@ -29,7 +30,7 @@ addEventListener('scroll', () => { if (pop.matches(':popover-open')) pop.hidePop
 // 岩芯条：横向展示整根岩芯，左边最早、右边最新
 type StripData = { max: number; colors: string[]; layers: [number, number[]][]; gaps: [number, number][] };
 let cache: Promise<StripData> | undefined;
-const load = () => (cache ??= fetch('/strip.json').then((r) => r.json()));
+const load = () => (cache ??= fetch(url('/strip.json')).then((r) => r.json()));
 export async function drawStrips(scope: ParentNode = document) {
   const list = [...scope.querySelectorAll<HTMLCanvasElement>('canvas.strip')]; if (!list.length) return;
   const d = await load(), css = getComputedStyle(root), idle = css.getPropertyValue('--line').trim();

@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro'; import Cite from '../../components/Cite.astro'; import Scene from '../../components/Scene.astro';
-import { themes, episodes, byId, cnDate } from '../../lib/data'; import { THEMES } from '../../lib/themes';
+import { themes, episodes, byId, cnDate } from '../../lib/data'; import { url } from '../../lib/url'; import { THEMES } from '../../lib/themes';
 export const getStaticPaths = () => themes.map((t, i) => ({ params: { slug: t.slug }, props: { t, next: themes[(i + 1) % themes.length] } }));
 const { t, next } = Astro.props; const d = t.data; const count = episodes.filter((e) => e.th?.includes(t.slug)).length;
 ---
@@ -8,7 +8,7 @@ const { t, next } = Astro.props; const d = t.data; const count = episodes.filter
   <div style={`--c:${t.color}`}>
     <header class="wrap head">
       <div><h1 class="draft d2">{t.name}</h1><p class="draft d3 one">{d.oneLine}</p></div>
-      <img src={`/img/themes/${t.slug}.webp`} width="1200" height="800" alt="" />
+      <img src={url(`/img/themes/${t.slug}.webp`)} width="1200" height="800" alt="" />
     </header>
     <div class="wrap band"><canvas class="strip" data-theme={THEMES.findIndex((x) => x.slug === t.slug)}></canvas><p class="small sub">亮起的层是谈到这个主题的睡前消息，全站共 {count} 条相关节目。</p></div>
     <section class="wrap sum"><p>{d.summary}</p></section>
@@ -35,7 +35,7 @@ const { t, next } = Astro.props; const d = t.data; const count = episodes.filter
     <section class="wrap ess">
       <h2 class="draft d2">如果只看五期</h2>
       <ol>{d.essential.map((id, i) => { const e = byId.get(id)!; return <li><p class="draft d3">{e.t}</p><p>{d.essentialWhy[i]}</p><Cite id={id} /></li>; })}</ol>
-      <div class="go"><a class="btn" href={`/episodes?theme=${t.slug}`}>看这个主题的全部节目</a><a class="btn quiet" href={`/themes/${next.slug}`}>下一个主题：{next.name}</a></div>
+      <div class="go"><a class="btn" href={url(`/episodes?theme=${t.slug}`)}>看这个主题的全部节目</a><a class="btn quiet" href={url(`/themes/${next.slug}`)}>下一个主题：{next.name}</a></div>
     </section>
   </div>
 </Base>

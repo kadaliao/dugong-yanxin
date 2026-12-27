@@ -1,5 +1,5 @@
 ---
-import Cite from './Cite.astro'; import type { Theme } from '../lib/data'; import { cnDate } from '../lib/data';
+import Cite from './Cite.astro'; import type { Theme } from '../lib/data'; import { cnDate } from '../lib/data'; import { url } from '../lib/url';
 interface Props { e: Theme['events'][number]; color: string; theme?: { slug: string; name: string } } const { e, color, theme } = Astro.props; const p = e.photo;
 ---
 <article class:list={['scene', { plain: !p }]} id={e.name} style={`--c:${color}`}>
@@ -7,7 +7,7 @@ interface Props { e: Theme['events'][number]; color: string; theme?: { slug: str
   <div>
     <p class="sub small">{cnDate(e.date)}，{e.place}</p><h3 class="draft d3">{e.name}</h3>
     <p>{e.facts}</p><p class="take"><b>他的看法</b>{e.take}</p>
-    <div class="cites">{e.cites.map((c) => <Cite id={c} />)}{theme && <a class="cite" href={`/themes/${theme.slug}`}>主题：{theme.name}</a>}</div>
+    <div class="cites">{e.cites.map((c) => <Cite id={c} />)}{theme && <a class="cite" href={url(`/themes/${theme.slug}`)}>主题：{theme.name}</a>}</div>
   </div>
 </article>
 <style>

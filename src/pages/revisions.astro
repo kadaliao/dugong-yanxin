@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import Base from '../layouts/Base.astro'; import Cite from '../components/Cite.astro'; import { themes, cnDate } from '../lib/data';
 const rows = themes.flatMap((t) => t.data.evolution.map((e) => ({ ...e, t }))).sort((a, b) => a.date.localeCompare(b.date));
 const years = [...new Set(rows.map((r) => r.date.slice(0, 4)))];
@@ -6,7 +7,7 @@ const years = [...new Set(rows.map((r) => r.date.slice(0, 4)))];
 <Base title="合订本 | 督工岩芯" desc="按时间排开马督工在十二个主题上的说法，看哪些坚持到现在，哪些改了。">
   <header class="wrap top"><h1 class="draft d1">合订本</h1><p>同一件事，他几年前怎么说，现在怎么说。按时间从早到晚排，可以只看一个主题。</p>
     <div class="pick" role="group" aria-label="按主题筛选"><button type="button" aria-pressed="true" data-k="">全部</button>{themes.map((t) => <button type="button" aria-pressed="false" data-k={t.slug}><i style={`background:${t.color}`}></i>{t.short}</button>)}</div></header>
-  {years.map((y) => <section class="wrap yr"><h2 class="draft d2">{y}</h2><ol>{rows.filter((r) => r.date.startsWith(y)).map((r) => <li data-k={r.t.slug} style={`--c:${r.t.color}`}><p class="small sub">{cnDate(r.date)}　<a href={`/themes/${r.t.slug}`}>{r.t.name}</a></p><p>{r.text}</p><Cite id={r.id} title /></li>)}</ol></section>)}
+  {years.map((y) => <section class="wrap yr"><h2 class="draft d2">{y}</h2><ol>{rows.filter((r) => r.date.startsWith(y)).map((r) => <li data-k={r.t.slug} style={`--c:${r.t.color}`}><p class="small sub">{cnDate(r.date)}　<a href={url(`/themes/${r.t.slug}`)}>{r.t.name}</a></p><p>{r.text}</p><Cite id={r.id} title /></li>)}</ol></section>)}
 </Base>
 <style>
   .top { padding-top: 60px; } .top > p { max-width: var(--col); color: var(--ink-2); margin: 20px 0 30px; } .pick { display: flex; flex-wrap: wrap; gap: 8px; } .pick button { display: inline-flex; align-items: center; gap: .5em; min-height: 42px; padding: 0 1em; box-shadow: inset 0 0 0 1px var(--line); } .pick i { width: 12px; height: 12px; } .pick button[aria-pressed='true'] { background: var(--ink); color: var(--ground); }

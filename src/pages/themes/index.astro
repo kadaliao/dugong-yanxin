@@ -1,9 +1,9 @@
 ---
-import Base from '../../layouts/Base.astro'; import { themes } from '../../lib/data'; import { THEMES } from '../../lib/themes';
+import Base from '../../layouts/Base.astro'; import { themes } from '../../lib/data'; import { url } from '../../lib/url'; import { THEMES } from '../../lib/themes';
 ---
 <Base title="十二个主题 | 督工岩芯">
   <section class="wrap top"><h1 class="draft d1">十二个主题</h1></section>
-  <ul class="wrap grid">{themes.map((t) => <li><a href={`/themes/${t.slug}`}><img src={`/img/themes/${t.slug}.webp`} width="1200" height="800" alt="" /><h2 class="draft d3">{t.name}</h2><p>{t.data.oneLine}</p><canvas class="strip" data-theme={THEMES.findIndex((x) => x.slug === t.slug)}></canvas></a></li>)}</ul>
+  <ul class="wrap grid">{themes.map((t) => <li><a href={url(`/themes/${t.slug}`)}><img src={url(`/img/themes/${t.slug}.webp`)} width="1200" height="800" alt="" /><h2 class="draft d3">{t.name}</h2><p>{t.data.oneLine}</p><canvas class="strip" data-theme={THEMES.findIndex((x) => x.slug === t.slug)}></canvas></a></li>)}</ul>
 </Base>
 <style>
   .top { padding-top: 60px; } .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); gap: 70px 5vw; margin-top: 56px; }

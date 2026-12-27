@@ -19,9 +19,9 @@ const series = [...new Set(episodes.map((e) => e.s))]; const years = [...new Set
   @media (max-width: 900px) { .form { grid-template-columns: 1fr 1fr; } .form .q { grid-column: 1 / -1; } #list li { grid-template-columns: 10px minmax(0, 1fr); } #list i { grid-row: 1 / 4; } #list li > :not(i) { grid-column: 2; } }
 </style>
 <script>
-  import type { Ep } from '../lib/data';
+  import type { Ep } from '../lib/data'; import { url } from '../lib/url';
   const form = document.getElementById('f') as HTMLFormElement, list = document.getElementById('list')!, more = document.getElementById('more')!, stat = document.getElementById('n')!;
-  const T = JSON.parse(list.dataset.themes!) as Record<string, [string, string]>; const all = (await (await fetch('/episodes.json')).json()) as Ep[];
+  const T = JSON.parse(list.dataset.themes!) as Record<string, [string, string]>; const all = (await (await fetch(url('/episodes.json'))).json()) as Ep[];
   const q = new URLSearchParams(location.search); for (const [k, v] of q) { const e = form.elements.namedItem(k) as HTMLInputElement | null; if (e) e.value = v; }
   let hit: Ep[] = [], at = 0; const cn = (e: Ep) => (e.d ? e.d.split('-').map(Number).join('.') + (e.e ? ' 前后' : '') : '日期不详');
   const row = (e: Ep) => {
