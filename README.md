@@ -39,6 +39,7 @@
 `.github/workflows/update.yml` 每天北京时间 23:37 运行 `scripts/update.py`：读社区文稿存档，把新节目加进 `episodes.json`，检查和构建都通过才提交并发布；没有变化就什么都不做。存档数据不正常时（比如条目大量消失）会报错停下，线上保持原样。
 
 - 手动跑：`gh workflow run update.yml`，或在本机 `python3 scripts/update.py .`。
+- B 站不让 GitHub 的机器查询，所以云端加的新节目，日期取自存档并标“前后”，没有播放量。在本机跑一次 `python3 scripts/update.py .` 再提交，会补上近 45 天的准确日期和播放量。
 - 只更新目录。主题里的主张、引文、观点变化和停更区间（`src/lib/themes.ts` 的 `GAPS`）仍要人工改。
 - 仓库连续 60 天没有提交时，GitHub 会停掉定时任务，到仓库的 Actions 页面重新启用即可。
 
