@@ -1,14 +1,14 @@
 """从社区文稿存档更新节目目录 src/data/episodes.json，由 .github/workflows/update.yml 每天运行。
-python3 scripts/update.py . [已下载的存档目录]
+python3 scripts/update.py [网站目录 [已下载的存档目录]]，都可以不写
 
-- 文稿只在运行时临时下载，用来算字数和主题，不写进仓库。
+- 文稿只用来算字数和主题，不写进仓库：云端用完即删，本机留在 .research/archive。
 - 旧条目的日期和主题保持原样；新条目才归类，补上文稿或改了标题的重新归类。
 - B 站会拦 GitHub 的机器（HTTP 412）。被拦就不再查，日期改用存档的创建日期并标“前后”；在本机跑一次会补上准确日期和播放量。
 - 上游数据看起来不对（条目大量消失、期号跳得离谱等）就报错退出，不写文件。
 """
 import collections, datetime as D, json, math, os, pathlib, re, subprocess, sys, tempfile, time, urllib.request
 
-root = pathlib.Path(sys.argv[1]); OUT = root / 'src/data/episodes.json'
+root = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parents[1]; OUT = root / 'src/data/episodes.json'
 ARCHIVE = 'https://github.com/bedtimenews/bedtimenews-archive-contents'
 SERIES = {'main': '睡前消息', 'reference': '参考信息', 'opinion': '高见', 'commercial': '讲点黑话', 'business': '产经破壁机', 'livestream': '直播问答'}
 CORPUS = [*SERIES, 'shorts', 'daily']            # 只有前六个栏目上站，后两个只参与词频统计
@@ -126,7 +126,16 @@ def main(src):
     else: print('提交说明：', msg)
 
 
+def git(*a):
+    try: subprocess.run(['git', *a], check=True, timeout=900)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired): stop('存档下载失败，检查网络后重试')
+
+
 if len(sys.argv) > 2: main(pathlib.Path(sys.argv[2]))
+elif (root / '.research').is_dir():              # 本机留一份存档（不进仓库），以后只下载变化的部分
+    keep = root / '.research/archive'
+    if not (keep / '.git').is_dir(): print('第一次运行，下载存档，约十几 MB', flush=True); git('clone', '--template=', '--depth', '1', ARCHIVE, str(keep))
+    else: git('-C', str(keep), 'fetch', '-q', '--depth', '1', 'origin', 'HEAD'); git('-C', str(keep), 'reset', '-q', '--hard', 'FETCH_HEAD')
+    main(keep)
 else:
-    with tempfile.TemporaryDirectory() as t:
-        subprocess.run(['git', 'clone', '-q', '--depth', '1', ARCHIVE, t + '/a'], check=True, timeout=300); main(pathlib.Path(t + '/a'))
+    with tempfile.TemporaryDirectory() as t: git('clone', '-q', '--depth', '1', ARCHIVE, t + '/a'); main(pathlib.Path(t + '/a'))
