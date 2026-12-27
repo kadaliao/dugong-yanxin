@@ -19,6 +19,8 @@
 
 部署到子路径时加 `BASE_PATH`，比如 `SITE_URL=https://kadaliao.github.io BASE_PATH=/dugong-yanxin pnpm build`。站内地址一律用 `src/lib/url.ts` 的 `url()` 生成，不要直接写 `/xxx`，否则在子路径下会断。
 
+访问统计用 Cloudflare Web Analytics（主机名 `kadaliao.github.io`），代码在 `src/layouts/Base.astro`，只有 `SITE_URL` 是 https 的线上构建才会输出。
+
 ## 内容在哪
 
 | 位置 | 内容 |

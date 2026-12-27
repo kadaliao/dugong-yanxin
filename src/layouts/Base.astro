@@ -4,6 +4,7 @@ interface Props { title: string; desc?: string; image?: string }
 const { title, desc = '把马督工和《睡前消息》七年节目整理成一份思想岩芯：12 个主题，每条观点都能查到是哪一期说的。', image = '/img/og.jpg' } = Astro.props;
 const nav = [['/themes', '主题'], ['/revisions', '合订本'], ['/scenes', '现场'], ['/episodes', '全部节目'], ['/about', '关于']];
 const here = Astro.url.pathname;
+const live = Astro.site?.protocol === 'https:'; // 只有线上构建才带访问统计
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -35,5 +36,6 @@ const here = Astro.url.pathname;
   <script>
     import '../scripts/site.ts';
   </script>
+  {live && <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "a6fa9dc03be24fc18f5f8747610166ad"}'></script>}
 </body>
 </html>
