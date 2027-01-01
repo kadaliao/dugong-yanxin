@@ -71,6 +71,10 @@ def main(src):
             corpus.append(r['text'])
             if top not in SERIES or rel in SKIP or top in ('main', 'reference') and re.fullmatch(r'[a-z]+/[\d-]+', rel): continue
             if rel in old or r['live'] and r['title'] and re.fullmatch(r'[a-z]+(/[\w.-]+)+', rel, re.A): rows[rel] = {**r, 's': SERIES[top]}
+    fix = json.loads((root / 'scripts/links.json').read_text()); own = {}   # 存档有时沿用上一期的视频链接：先按 links.json 改正，再把重复的只留给编号最靠前的那期
+    for i in sorted(rows, key=lambda i: (list(SERIES).index(i.split('/')[0]), [int(k) if k.isdecimal() else 0 for k in re.split(r'\D+', i)], i)):
+        r = rows[i]; r['bv'] = fix.get(i, r['bv'])
+        if r['bv'] and own.setdefault(r['bv'], i) != i: print(f"{i} 的视频链接和 {own[r['bv']]} 相同，先去掉"); r['bv'] = None
     banned = set(re.findall(r'\]\(/?([\w\-/]+?)(?:\.md)?\)', (src / 'banned.md').read_text())) if (src / 'banned.md').exists() else None
 
     gone = [i for i in old if i not in rows]; new = [r for i, r in rows.items() if i not in old]; top_n = max(r.get('n', 0) for r in old.values())
@@ -105,8 +109,9 @@ def main(src):
         text_in = not fresh and a.get('c', 0) < 800 <= r['c']; retitled = not fresh and a['t'] != r['t']
         o.update(id=i, s=r['s'], n=r['n'], t=r['t'], l=r['l'], bv=r['bv'], yt=r['yt'], c=r['c'], x=(1 if i in banned else 0) if banned is not None else o.get('x'))
         if fresh or text_in or retitled: o['th'] = themes(r)
+        if moved := not fresh and a.get('bv') != r['bv']: o.update(v=None, m=None, e=None if r['date'] else 1)   # 换了视频，原来查到的播放量、时长和日期都不算数
         recent = o.get('d') and (today - D.date.fromisoformat(o['d'])).days <= RECENT
-        if r['bv'] and (fresh or o.get('e') and recent and not o['x']):
+        if r['bv'] and (fresh or moved or o.get('e') and recent and not o['x']):
             b = bili(r['bv'])
             if b: o.update(b); o.pop('e', None)
         if fresh and not o.get('d'):
