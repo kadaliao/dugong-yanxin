@@ -1,4 +1,4 @@
-"""每晚在本机补总结：刷新存档 → 没有文稿的用音频转写 → Claude Code 写总结并核对 → 检查、构建 → 提交（--push 才推送上线）。
+"""每晚在本机补总结：刷新存档（带 --push 时先更新目录并上线）→ 没有文稿的用音频转写 → Claude Code 写总结并核对 → 检查、构建 → 提交（--push 才推送上线）。
 python3 scripts/nightly.py start [--push]     放到后台跑，立刻返回；已经在跑就不重复开
 python3 scripts/nightly.py run [--push]       在前台跑
 python3 scripts/nightly.py report             说明最近一次的结果
@@ -33,15 +33,32 @@ def pull():
     except Stop: sh('git', 'rebase', '--abort', ok=False); raise
 
 
+def commit(msg, f):
+    sh('pnpm', 'check'); sh('pnpm', 'build'); sh('git', '-c', 'user.name=Kada Liao', '-c', 'user.email=kadaliao@gmail.com', 'commit', '-qm', msg, '--', f)
+
+
+def push(res):
+    """只推自己的提交；本机有别的没推送的提交时不推，由用户决定"""
+    ahead = sh('git', 'log', '--format=%s', '@{u}..HEAD').stdout.split('\n')[:-1]; other = [s for s in ahead if not re.fullmatch(r'补 \d+ 期总结|目录更新：.*', s)]
+    if other:
+        if (t := f'本机还有 {len(other)} 个别的提交没推送（{other[0][:30]}），所以没有推送') not in res['notes']: res['notes'].append(t)
+    elif ahead: pull(); sh('git', 'push', '-q'); res['pushed'] = True
+
+
 def run(a):
     res = {'start': f'{datetime.datetime.now():%Y-%m-%d %H:%M}', 'state': '没跑完', 'notes': []}; save = lambda: LAST.write_text(json.dumps(res, ensure_ascii=False, indent=1)); save()
-    mine = False                                 # 总结文件是不是已经被这次运行改过，只有改过才在失败时还原
+    mine = None                                  # 这次运行改了、还没提交的文件；失败时只还原它，不碰别的改动
     data = root / 'src/data/summaries.json'; count = lambda: len(json.loads(data.read_text()))
     try:
         if sh('git', 'status', '--porcelain', '--untracked-files=no').stdout.strip(): raise Stop('仓库里有没提交的改动，今晚不动它')
         if sh('git', 'branch', '--show-current').stdout.strip() != 'main': raise Stop('仓库不在 main 分支上')
         pull(); keep = str(root / '.research/archive')
         sh('git', '-C', keep, 'fetch', '-q', '--depth', '1', 'origin', 'HEAD'); sh('git', '-C', keep, 'reset', '-q', '--hard', 'FETCH_HEAD')
+        if a.push:                                # GitHub 的定时任务常晚到几个小时，这里先更新目录并推送，当晚的新节目才轮得到
+            mine = 'src/data/episodes.json'; u = sh('python3', 'scripts/update.py', '.', '.research/archive', ok=False)
+            if u.returncode: res['notes'].append('目录没更新成：' + u.stdout.strip()[-200:]); sh('git', 'checkout', '--', mine)
+            elif sh('git', 'status', '--porcelain', '--', mine).stdout.strip(): res['catalog'] = u.stdout.split('提交说明：')[-1].strip().splitlines()[0]; commit(res['catalog'], mine); mine = None; push(res)
+            mine = None
         before = count(); t = sh(f'{ASR}/venv/bin/python', 'scripts/transcribe.py', '--max-minutes', str(a.max_minutes), ok=False, timeout=int(a.max_minutes * 60) + 3600)
         res['transcribed'] = t.stdout.count('，转写用了 ')
         if t.returncode == 3: res['notes'].append('B 站限流或风控，转写提前停下')
@@ -55,19 +72,16 @@ def run(a):
         for x in todo[a.batches:]:                # 今晚没轮到的批次不留空壳，明晚重新分
             for f in (W / 'in' / x['batch']).iterdir(): f.unlink()
             (W / 'in' / x['batch']).rmdir()
-        mine = bool(made)
-        if made: sh('python3', 'scripts/summaries.py', 'merge', *made)
+        if made: mine = 'src/data/summaries.json'; sh('python3', 'scripts/summaries.py', 'merge', *made)
         res['added'] = count() - before
-        if res['added']:
-            sh('pnpm', 'check'); sh('pnpm', 'build'); sh('git', '-c', 'user.name=Kada Liao', '-c', 'user.email=kadaliao@gmail.com', 'commit', '-qm', f"补 {res['added']} 期总结", '--', 'src/data/summaries.json'); mine = False
-        ahead = sh('git', 'log', '--format=%s', '@{u}..HEAD').stdout.split('\n')[:-1]; other = [s for s in ahead if not re.fullmatch(r'补 \d+ 期总结', s)]
-        if a.push and other: res['notes'].append(f'本机还有 {len(other)} 个别的提交没推送（{other[0][:30]}），所以这次没有推送')   # 只推自己的提交，别人的改动由用户决定
-        elif a.push and ahead: pull(); sh('git', 'push', '-q'); res['pushed'] = True
+        if res['added']: commit(f"补 {res['added']} 期总结", mine)
+        mine = None
+        if a.push: push(res)
         E = json.loads((root / 'src/data/episodes.json').read_text()); S = json.loads(data.read_text()); res['left'] = sum(e['id'] not in S for e in E); res['state'] = '完成'
     except Stop as e: res['state'] = f'中止：{e}'
     except Exception as e: res['state'] = f'出错：{type(e).__name__} {e}'
     finally:
-        if mine: sh('git', 'checkout', '--', 'src/data/summaries.json', ok=False)
+        if mine: sh('git', 'checkout', '--', mine, ok=False)
         res['end'] = f'{datetime.datetime.now():%Y-%m-%d %H:%M}'; save(); PID.unlink(missing_ok=True)
     report()
 
@@ -81,6 +95,7 @@ def report():
     if not LAST.exists(): return print('还没有跑过')
     r = json.loads(LAST.read_text()); print(f"督工岩芯补总结（{r['start']} 开始）：" + ('还在跑' if alive() and 'end' not in r else r['state']))
     if 'added' in r: print(f"新转写 {r.get('transcribed', 0)} 期，新增总结 {r['added']} 期，{'已推送上线' if r.get('pushed') else '没有推送'}；还缺总结 {r.get('left', '？')} 期")
+    if r.get('catalog'): print(r['catalog'])
     for n in r['notes']: print('留意：' + n)
 
 

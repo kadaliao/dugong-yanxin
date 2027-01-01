@@ -58,10 +58,11 @@ if __name__ == '__main__':
     E = json.loads((root / 'src/data/episodes.json').read_text()); have = g['load'](g['OUT'], {}); badf = root / '.research/sum/no_audio.json'; bad = g['load'](badf, {})
     todo = [e for e in E if (e['id'] in a.only if a.only else e['id'] not in have and bad.get(e.get('bv'), 0) < 3 and not g['source'](e['id'])[0]) and e.get('bv') and not e.get('x')]
     todo.sort(key=lambda e: e.get('d') or '', reverse=True); print(f'要转写 {len(todo)} 期', flush=True)
+    for f in (ASR / 'tmp').glob('BV*.m4s'): f.unlink()      # 上次中途被打断留下的音频
     import mlx_whisper
     t0 = time.time(); n = 0
     for e in todo:
-        if (time.time() - t0) / 60 > a.max_minutes: print('到时间了，剩下的下次再做'); break
+        if (time.time() - t0) / 60 >= a.max_minutes: print('到时间了，剩下的下次再做'); break
         files = []
         try:
             files = audio(e); t1 = time.time(); text = []

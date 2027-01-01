@@ -56,10 +56,10 @@ python3 scripts/nightly.py report         # 看最近一次的结果
 
 它依次做这些事，仓库里有没提交的改动时会直接停下：
 
-1. 刷新 `.research/archive` 里的社区存档。
+1. 刷新 `.research/archive` 里的社区存档。带 `--push` 时先跑一遍 `scripts/update.py`，目录有变化就提交并推送：GitHub 的定时任务常晚到几个小时，等它的话，新节目要隔一天才有总结。
 2. 存档里没有文稿的期，用 `scripts/transcribe.py` 下载 B 站音频，在本机转成文字，转完删掉音频。不需要登录；遇到限流或风控就停。
 3. `scripts/summaries.py prep` 把要写的期切成批，由 Claude Code 按 `scripts/summary-guide.md` 写总结，再用 `check` 核对：数字、引文、外文名必须在文稿里找得到，不能和文稿大段相同。
-4. 检查和构建都通过，才提交 `src/data/summaries.json`。
+4. 检查和构建都通过，才提交 `src/data/summaries.json`。带 `--push` 就推送上线；本机有别的没推送的提交时不推。
 
 文稿、转写的文字和中间文件都在 `.research/`，不进仓库。语音识别的环境在 `/Volumes/Data-External/MacCache/asr`（`mlx-whisper` 和 `whisper-large-v3-turbo` 模型），换位置就设环境变量 `ASR_HOME`。
 
