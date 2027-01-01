@@ -28,6 +28,7 @@
 | 位置 | 内容 |
 |---|---|
 | `src/data/episodes.json` | 全部节目的标题、日期、链接、主题（不含文稿），每天自动更新 |
+| `src/data/summaries.json` | 每一期的总结：`g` 一句话，`p` 分点，`k: s` 表示依据的是 B 站自动字幕 |
 | `scripts/keywords.json` | 给节目归主题用的关键词 |
 | `src/data/themes/*.json` | 12 个主题的概括、主张、变化、争议、事件 |
 | `src/data/turns.json`、`method.json`、`stops.json` | 首页的观点变化、思路、岩芯旁注 |
@@ -42,6 +43,16 @@
 - B 站不让 GitHub 的机器查询，所以云端加的新节目，日期取自存档并标“前后”，没有播放量。在本机跑一次 `python3 scripts/update.py` 再提交，会补上近 45 天的准确日期和播放量。
 - 只更新目录。主题里的主张、引文、观点变化和停更区间（`src/lib/themes.ts` 的 `GAPS`）仍要人工改。
 - 仓库连续 60 天没有提交时，GitHub 会停掉定时任务，到仓库的 Actions 页面重新启用即可。
+
+## 分期总结
+
+总结不会每天自动生成，要在本机攒一批再做（文稿放在 `.research/`，不进仓库）：
+
+1. `python3 scripts/summaries.py prep`：把有文稿、还没总结的期切成批，放到 `.research/sum/in/`。
+2. 按 `scripts/summary-guide.md` 的要求逐批写总结，存成 `.research/sum/out/<批>.json`，用 `python3 scripts/summaries.py check <批>` 核对：数字、引文、外文名必须在文稿里找得到，不能和文稿大段相同。
+3. `python3 scripts/summaries.py merge`：把通过核对的写进 `src/data/summaries.json`。
+
+没有总结的期，点开仍是原来的弹窗，不会有单独的页面。
 
 ## 改内容
 

@@ -15,7 +15,7 @@ const { t, next } = Astro.props; const d = t.data; const count = episodes.filter
 
     <section class="wrap args">
       <h2 class="draft d2">他的主张和理由</h2>
-      {d.arguments.map((a) => <article><h3 class="draft d3">{a.claim}</h3><div><p>{a.reasoning}</p>
+      {d.arguments.map((a, i) => <article id={`a${i + 1}`}><h3 class="draft d3">{a.claim}</h3><div><p>{a.reasoning}</p>
         {a.quote && <blockquote><p class="quote">“{a.quote.text}”</p><Cite id={a.quote.id} title /></blockquote>}
         <div class="cites">{a.cites.map((c) => <Cite id={c} />)}</div></div></article>)}
     </section>

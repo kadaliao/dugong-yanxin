@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import { episodes, sums, themes, epLabel, cnDate, transcriptUrl, type Ep } from '../../lib/data'; import { epPath, url } from '../../lib/url'; import { themeOf } from '../../lib/themes';
+export const getStaticPaths = () => {
+  const by = new Map<string, Ep[]>(); for (const e of [...episodes].reverse()) if (sums[e.id]) by.set(e.s, [...(by.get(e.s) ?? []), e]);   // 同一栏目里从旧到新
+  for (const [s, l] of by) if (s === '睡前消息') l.sort((a, b) => (a.n ?? 0) - (b.n ?? 0) || (a.d ?? '').localeCompare(b.d ?? ''));
+  return [...by.values()].flatMap((l) => l.map((e, i) => ({ params: { slug: epPath(e.id).slice(4) }, props: { e, prev: l[i - 1], next: l[i + 1] } })));
+};
+interface Props { e: Ep; prev?: Ep; next?: Ep }
+const { e, prev, next } = Astro.props; const s = sums[e.id]; const ths = (e.th ?? []).map((t) => themeOf(t)!);
+const used = themes.flatMap((t) => t.data.arguments.flatMap((a, i) => (a.cites.includes(e.id) || a.quote?.id === e.id ? [{ t, a, i }] : [])));
+const len = e.m ? `${Math.round(e.m / 60)} 分钟` : '';
+---
+<Base title={`${e.t} | ${epLabel(e)}`} desc={s.g}>
+  <article class="wrap ep" style={`--c:${ths[0]?.color ?? 'var(--void)'}`}>
+    <header>
+      <p class="draft d2">{epLabel(e)}</p>
+      <h1>{e.t}</h1>
+      <p class="sub meta"><span>{cnDate(e.d)}{e.e && '前后'}</span>{len && <span>{len}</span>}{ths.map((t) => <a href={url(`/themes/${t.slug}`)}><i style={`background:${t.color}`}></i>{t.name}</a>)}</p>
+      <p class="gist">{s.g}</p>
+      <div class="acts">{e.bv && <a class="btn" href={`https://www.bilibili.com/video/${e.bv}`}>在 B 站看</a>}{e.yt && <a class="btn quiet" href={`https://www.youtube.com/watch?v=${e.yt}`}>在 YouTube 看</a>}<a class="btn quiet" href={transcriptUrl(e.id)}>{s.k ? '存档页' : '读文稿全文'}</a></div>
+      {e.x && <p class="small sub gone">这一期已在 B 站下架，B 站链接可能打不开。</p>}
+    </header>
+    <ol>{s.p.map(([h, t]) => <li><h2>{h}</h2><p>{t}</p></li>)}</ol>
+    <p class="small sub note">{s.k ? '这一期没有文稿，总结由 AI 根据 B 站自动字幕整理，专名和数字可能有错。' : '总结由 AI 根据节目文稿整理，不是原话，可能有错漏。'}请以原节目为准。</p>
+    {used.length > 0 && <section><h2 class="draft d3">主题页里引用了这一期</h2><ul>{used.map(({ t, a, i }) => <li style={`--c:${t.color}`}><a href={url(`/themes/${t.slug}#a${i + 1}`)}>{a.claim}</a><span class="sub small">{t.name}</span></li>)}</ul></section>}
+    {e.n && <div class="where"><canvas class="strip" data-at={e.n} aria-hidden="true"></canvas><p class="small sub">这一期在整根岩芯里的位置，左边最早，右边最新。</p></div>}
+    <nav aria-label="前后期">{prev && <a href={url(epPath(prev.id))} rel="prev"><span class="sub small">上一期　{epLabel(prev)}</span>{prev.t}</a>}{next && <a class="n" href={url(epPath(next.id))} rel="next"><span class="sub small">下一期　{epLabel(next)}</span>{next.t}</a>}</nav>
+  </article>
+</Base>
+<script>
+  // 左右方向键翻期
+  addEventListener('keydown', (ev) => { if (ev.altKey || ev.metaKey || ev.ctrlKey || ev.shiftKey) return; const rel = ev.key === 'ArrowLeft' ? 'prev' : ev.key === 'ArrowRight' ? 'next' : ''; if (rel) document.querySelector<HTMLAnchorElement>(`.ep nav a[rel=${rel}]`)?.click(); });
+</script>
+<style>
+  .ep { padding-top: 48px; --read: 41rem; } header { display: grid; gap: 14px; } h1 { font: 600 clamp(1.45rem, 2.6vw, 2.05rem)/1.45 var(--text); max-width: 52rem; text-wrap: balance; }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: .95rem; } .meta a { display: inline-flex; align-items: center; gap: .5em; } .meta i { width: 12px; height: 12px; }
+  .gist { max-width: var(--read); margin-top: 14px; font-size: 1.24rem; line-height: 1.85; } .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+  ol { margin-top: 64px; } ol li { position: relative; display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, var(--read)); gap: 6px clamp(24px, 4vw, 60px); padding: 24px 0 30px 40px; } ol li::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 14px; background: var(--c); border-block: 1px solid var(--ground); } ol li:nth-child(even)::before { filter: brightness(.82); }
+  h2 { font: 600 1.08rem/1.7 var(--text); text-wrap: balance; } ol p { line-height: 1.95; } .note { margin-top: 26px; }
+  section { margin-top: 84px; } section h2 { font: 400 clamp(1.75rem, 2.9vw, 2.5rem)/1.26 var(--draft); margin-bottom: 18px; } section li { display: flex; flex-wrap: wrap; gap: 0 18px; align-items: baseline; padding: 10px 0 10px 16px; border-left: 6px solid var(--c); } section li + li { margin-top: 6px; }
+  .where { margin-top: 84px; } .where p { margin-top: 8px; }
+  nav { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 56px; padding-top: 26px; border-top: 1px solid var(--line); } nav a { text-decoration: none; font-weight: 500; line-height: 1.6; } nav a:hover { text-decoration: underline; } nav span { display: block; font-weight: 400; } nav .n { grid-column: 2; text-align: right; }
+  @media (max-width: 760px) { .ep { padding-top: 28px; } ol { margin-top: 44px; } ol li { grid-template-columns: 1fr; padding-left: 28px; } ol li::before { width: 10px; } .gist { font-size: 1.14rem; } }
+</style>

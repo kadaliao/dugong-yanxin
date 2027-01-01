@@ -1,9 +1,9 @@
 import { Core, type Layer } from './core';
-import { url } from '../lib/url';
+import { epPath, url } from '../lib/url';
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const sec = $('drill'), boot = JSON.parse(sec.dataset.boot!), hero = $('hero'), read = $('read'), tip = $('tip'), canvas = $<HTMLCanvasElement>('core');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, small = () => innerWidth <= 900;
-type Row = Layer & { bv?: string; yt?: string; x?: 1 };
+type Row = Layer & { bv?: string; yt?: string; x?: 1; g?: string };
 const cn = (d: string) => { const [y, m, k] = d.split('-'); return `${y} 年 ${+m} 月 ${+k} 日`; };
 
 (async () => {
@@ -22,10 +22,11 @@ const cn = (d: string) => { const [y, m, k] = d.split('-'); return `${y} 年 ${+
   const show = (y: number) => {
     const s = core.slotAt(y); if (s === shown) return; shown = s; const go = $<HTMLAnchorElement>('r-go'), dot = $('r-dot');
     if (s.gap) {
-      const k = s.gap.to - s.gap.from + 1; $('r-no').textContent = `缺 ${k} 期`; $('r-meta').textContent = s.gap.when; $('r-ti').textContent = `${s.gap.why}。`; dot.style.background = 'transparent'; go.style.visibility = 'hidden'; core.highlight(); return;
+      const k = s.gap.to - s.gap.from + 1; $('r-no').textContent = `缺 ${k} 期`; $('r-meta').textContent = s.gap.when; $('r-ti').textContent = `${s.gap.why}。`; $('r-gist').textContent = ''; dot.style.background = 'transparent'; go.style.visibility = 'hidden'; core.highlight(); return;
     }
     const l = s.layer as Row; $('r-no').textContent = `第 ${l.n} 期`; $('r-meta').textContent = `${cn(l.d)}${l.th >= 0 ? `　${boot.names[l.th]}` : ''}`; $('r-ti').textContent = l.t; dot.style.background = l.th >= 0 ? boot.colors[l.th] : 'var(--line)';
-    go.style.visibility = ''; go.href = `https://archive.bedtime.news/zh/${l.id}`; go.dataset.ep = JSON.stringify([l.id, `第 ${l.n} 期`, l.t, cn(l.d), l.bv || '', l.yt || '', l.x ? '1' : '']); core.highlight(s);
+    go.style.visibility = ''; $('r-gist').textContent = l.g || ''; go.textContent = l.g ? '读这期总结' : '打开这一期'; go.href = l.g ? url(epPath(l.id)) : `https://archive.bedtime.news/zh/${l.id}`;
+    if (l.g) delete go.dataset.ep; else go.dataset.ep = JSON.stringify([l.id, `第 ${l.n} 期`, l.t, cn(l.d), l.bv || '', l.yt || '', l.x ? '1' : '', '']); core.highlight(s);
   };
   let first = true;
   const tick = () => {

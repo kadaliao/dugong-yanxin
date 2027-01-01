@@ -17,7 +17,7 @@ const boot = JSON.stringify({ gaps: GAPS, colors: THEMES.map((t) => t.color), na
         <div class="acts"><a class="btn" href="#bedrock">跳过，直接看思想</a><a class="btn quiet" href={url('/themes')}>按主题看</a></div>
       </div>
       <div class="read" id="read" hidden>
-        <p class="draft no" id="r-no"></p><p class="meta sub"><i id="r-dot"></i><span id="r-meta"></span></p><p class="ti" id="r-ti"></p>
+        <p class="draft no" id="r-no"></p><p class="meta sub"><i id="r-dot"></i><span id="r-meta"></span></p><p class="ti" id="r-ti"></p><p class="gi small" id="r-gist"></p>
         <a class="btn quiet" id="r-go" href={url('/episodes')}>打开这一期</a>
       </div>
       <ol class="notes" id="notes">
@@ -72,7 +72,7 @@ const boot = JSON.stringify({ gaps: GAPS, colors: THEMES.map((t) => t.color), na
   .hero h1 { font-size: clamp(3.1rem, 6.3vw, 6.4rem); margin-bottom: 28px; } .hero p { max-width: 30rem; } .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
   .gone { opacity: 0; visibility: hidden; }
   .read { position: absolute; left: var(--gutter); bottom: 9vh; width: min(25rem, 34vw); }
-  .read .no { font-size: clamp(3rem, 6.6vw, 6.4rem); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; } .read .meta { display: flex; align-items: center; gap: .6em; margin: 12px 0 4px; } .read .meta i { width: 14px; height: 14px; } .read .ti { min-height: 3.6em; margin-bottom: 14px; font-weight: 500; }
+  .read .no { font-size: clamp(3rem, 6.6vw, 6.4rem); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; } .read .meta { display: flex; align-items: center; gap: .6em; margin: 12px 0 4px; } .read .meta i { width: 14px; height: 14px; } .read .ti { min-height: 1.8em; margin-bottom: 4px; font-weight: 500; } .read .gi { min-height: 5em; margin-bottom: 14px; color: var(--ink-2); }
   .notes { position: absolute; inset: 0; pointer-events: none; }
   .notes li { position: absolute; left: 0; top: 0; width: 17.5rem; padding-top: 10px; border-top: 1px solid var(--ink); opacity: 0; will-change: transform; } .notes li::before { content: ''; position: absolute; right: 100%; top: -1px; width: var(--lead, 40px); height: 1px; background: var(--ink); }
   .notes li .draft { font-size: 1.5rem; line-height: 1.3; margin: 2px 0 6px; } .notes li.near { pointer-events: auto; }
@@ -88,7 +88,7 @@ const boot = JSON.stringify({ gaps: GAPS, colors: THEMES.map((t) => t.color), na
   .strip.big { height: 120px; margin: 44px 0; }
   @media (max-width: 900px) {
     .hero { top: auto; bottom: 0; left: 0; right: 0; translate: 0 0; width: auto; padding: 60px var(--gutter) 5vh; } .hero h1 { font-size: clamp(2.5rem, 11vw, 4rem); margin-bottom: 14px; } .hero, .read { background: linear-gradient(transparent, var(--ground) 60px); } .hero p { font-size: .95rem; line-height: 1.7; } .acts { margin-top: 18px; }
-    .read { left: 0; right: 0; bottom: 0; width: auto; padding: 60px var(--gutter) 22px; } .read .ti { min-height: 0; margin-bottom: 10px; } .notes li { width: auto; left: var(--gutter); right: calc(var(--gutter) + 40px); background: var(--ground); padding: 10px 14px 12px; border: 1px solid var(--ink); } .notes li::before { display: none; } .years { right: 4px; }
+    .read { left: 0; right: 0; bottom: 0; width: auto; padding: 60px var(--gutter) 22px; } .read .ti, .read .gi { min-height: 0; margin-bottom: 10px; } .notes li { width: auto; left: var(--gutter); right: calc(var(--gutter) + 40px); background: var(--ground); padding: 10px 14px 12px; border: 1px solid var(--ink); } .notes li::before { display: none; } .years { right: 4px; }
     .bed { padding-top: 90px; } .bed dl > div, .turns li { grid-template-columns: 1fr; } .themes, .turns, .scenes, .all { padding-top: 100px; } .split { grid-template-columns: 1fr; } .view { display: none; } .themes li a img { display: block; margin-bottom: 14px; }
     .mosaic { grid-auto-rows: 190px; } .mosaic a, .mosaic a:nth-child(7) { grid-column: span 6; } .mosaic a:nth-child(1), .mosaic a:nth-child(8) { grid-column: span 12; grid-row: span 1; }
   }
