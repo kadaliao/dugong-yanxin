@@ -28,7 +28,7 @@
 | 位置 | 内容 |
 |---|---|
 | `src/data/episodes.json` | 全部节目的标题、日期、链接、主题（不含文稿），每天自动更新 |
-| `src/data/summaries.json` | 每一期的总结：`g` 一句话，`p` 分点，`k: s` 表示依据的是 B 站自动字幕 |
+| `src/data/summaries.json` | 每一期的总结：`g` 一句话，`p` 分点，`k: s` 表示依据的是自动语音转写 |
 | `scripts/keywords.json` | 给节目归主题用的关键词 |
 | `src/data/themes/*.json` | 12 个主题的概括、主张、变化、争议、事件 |
 | `src/data/turns.json`、`method.json`、`stops.json` | 首页的观点变化、思路、岩芯旁注 |
@@ -39,6 +39,7 @@
 
 `.github/workflows/update.yml` 每天北京时间 23:37 运行 `scripts/update.py`：读社区文稿存档，把新节目加进 `episodes.json`，检查和构建都通过才提交并发布；没有变化就什么都不做。存档数据不正常时（比如条目大量消失）会报错停下，线上保持原样。
 
+- 社区存档有时会沿用上一期的视频链接。更新时，同一个链接只留给编号最靠前的那期，其余的去掉；查到正确的 BV 号，就写进 `scripts/links.json`（`"节目 id": "BV…"`），它优先于存档。
 - 手动跑：`gh workflow run update.yml`，或在本机 `python3 scripts/update.py`。
 - B 站不让 GitHub 的机器查询，所以云端加的新节目，日期取自存档并标“前后”，没有播放量。在本机跑一次 `python3 scripts/update.py` 再提交，会补上近 45 天的准确日期和播放量。
 - 只更新目录。主题里的主张、引文、观点变化和停更区间（`src/lib/themes.ts` 的 `GAPS`）仍要人工改。
@@ -46,11 +47,21 @@
 
 ## 分期总结
 
-总结不会每天自动生成，要在本机攒一批再做（文稿放在 `.research/`，不进仓库）：
+GitHub 上的每日更新只加标题、日期和链接。总结由本机的定时任务每晚补：
 
-1. `python3 scripts/summaries.py prep`：把有文稿、还没总结的期切成批，放到 `.research/sum/in/`。
-2. 按 `scripts/summary-guide.md` 的要求逐批写总结，存成 `.research/sum/out/<批>.json`，用 `python3 scripts/summaries.py check <批>` 核对：数字、引文、外文名必须在文稿里找得到，不能和文稿大段相同。
-3. `python3 scripts/summaries.py merge`：把通过核对的写进 `src/data/summaries.json`。
+```bash
+python3 scripts/nightly.py start --push   # 放到后台跑；不加 --push 就只提交、不推送
+python3 scripts/nightly.py report         # 看最近一次的结果
+```
+
+它依次做这些事，仓库里有没提交的改动时会直接停下：
+
+1. 刷新 `.research/archive` 里的社区存档。
+2. 存档里没有文稿的期，用 `scripts/transcribe.py` 下载 B 站音频，在本机转成文字，转完删掉音频。不需要登录；遇到限流或风控就停。
+3. `scripts/summaries.py prep` 把要写的期切成批，由 Claude Code 按 `scripts/summary-guide.md` 写总结，再用 `check` 核对：数字、引文、外文名必须在文稿里找得到，不能和文稿大段相同。
+4. 检查和构建都通过，才提交 `src/data/summaries.json`。
+
+文稿、转写的文字和中间文件都在 `.research/`，不进仓库。语音识别的环境在 `/Volumes/Data-External/MacCache/asr`（`mlx-whisper` 和 `whisper-large-v3-turbo` 模型），换位置就设环境变量 `ASR_HOME`。
 
 没有总结的期，点开仍是原来的弹窗，不会有单独的页面。
 

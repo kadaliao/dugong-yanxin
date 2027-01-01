@@ -6,3 +6,4 @@ art/raw
 art/font
 .DS_Store
 video/out
+__pycache__/

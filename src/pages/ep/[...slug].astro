@@ -22,7 +22,7 @@ const len = e.m ? `${Math.round(e.m / 60)} 分钟` : '';
       {e.x && <p class="small sub gone">这一期已在 B 站下架，B 站链接可能打不开。</p>}
     </header>
     <ol>{s.p.map(([h, t]) => <li><h2>{h}</h2><p>{t}</p></li>)}</ol>
-    <p class="small sub note">{s.k ? '这一期没有文稿，总结由 AI 根据 B 站自动字幕整理，专名和数字可能有错。' : '总结由 AI 根据节目文稿整理，不是原话，可能有错漏。'}请以原节目为准。</p>
+    <p class="small sub note">{s.k ? '这一期没有文稿，总结由 AI 根据自动语音转写的文字整理，专名和数字更容易出错。' : '总结由 AI 根据节目文稿整理，不是原话，可能有错漏。'}请以原节目为准。</p>
     {used.length > 0 && <section><h2 class="draft d3">主题页里引用了这一期</h2><ul>{used.map(({ t, a, i }) => <li style={`--c:${t.color}`}><a href={url(`/themes/${t.slug}#a${i + 1}`)}>{a.claim}</a><span class="sub small">{t.name}</span></li>)}</ul></section>}
     {e.n && <div class="where"><canvas class="strip" data-at={e.n} aria-hidden="true"></canvas><p class="small sub">这一期在整根岩芯里的位置，左边最早，右边最新。</p></div>}
     <nav aria-label="前后期">{prev && <a href={url(epPath(prev.id))} rel="prev"><span class="sub small">上一期　{epLabel(prev)}</span>{prev.t}</a>}{next && <a class="n" href={url(epPath(next.id))} rel="next"><span class="sub small">下一期　{epLabel(next)}</span>{next.t}</a>}</nav>

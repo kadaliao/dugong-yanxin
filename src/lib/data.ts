@@ -14,7 +14,7 @@ export interface Theme {
 export interface Photo { src: string; w: number; h: number; alt: string; author: string; license: string; licenseUrl?: string; page: string }
 export const episodes = raw as Ep[];
 export const byId = new Map(episodes.map((e) => [e.id, e]));
-/** 分期总结：g 一句话，p 分点 [小标题, 正文]，k 为 s 时依据的是 B 站自动字幕 */
+/** 分期总结：g 一句话，p 分点 [小标题, 正文]，k 为 s 时依据的是自动语音转写 */
 export interface Sum { g: string; p: [string, string][]; k?: 's' }
 export const sums = Object.values(import.meta.glob<Record<string, Sum>>('../data/summaries.json', { eager: true, import: 'default' }))[0] ?? {};
 export const main = episodes.filter((e) => e.n).sort((a, b) => a.n! - b.n!);

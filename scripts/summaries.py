@@ -1,7 +1,7 @@
 """分期总结：备料、核对、合并。文稿和中间文件都在 .research/sum（不进仓库），只有总结写进 src/data/summaries.json。
 python3 scripts/summaries.py prep [期号 id ...]   把还没总结的期切成批，放到 .research/sum/in/<批>/
 python3 scripts/summaries.py check <批>           核对 .research/sum/out/<批>.json，列出要改的地方
-python3 scripts/summaries.py merge                把通过核对的合并进 src/data/summaries.json
+python3 scripts/summaries.py merge [批 ...]       把通过核对的合并进 src/data/summaries.json，不写批号就合并全部
 """
 import json, pathlib, re, sys
 
@@ -11,7 +11,7 @@ norm = lambda s: re.sub(r'[\s“”"‘’\'「」《》〈〉，。、；：！
 
 
 def source(i):
-    """返回 (正文, 来源)：t 是存档文稿，s 是 B 站字幕"""
+    """返回 (正文, 来源)：t 是存档文稿，s 是本机用音频转写的文字"""
     p, sub = root / f'.research/archive/{i}.md', W / f'subs/{i}.txt'; t = ''
     if p.exists() and (m := re.match(r'---\n(.*?)\n---\n(.*)', p.read_text(errors='replace'), re.S)):
         t = re.sub(r'<!--.*?-->|<[^>]+>|!\[[^\]]*\]\([^)]*\)|\{[.#][^}]*\}', '', m[2], flags=re.S); t = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', t); t = re.sub(r'https?://\S+', '', t)
@@ -44,7 +44,7 @@ def prep(ids):
     for n, b in enumerate(batches, n0 + 1):
         d = W / f'in/{n:03d}'; d.mkdir(parents=True); parts, cur = [], ''
         for e, t, k in b:
-            s = f"\n\n######## {e['id']}\n栏目：{e['s']}　标题：{e['t']}　日期：{e.get('d', '不详')}{'　（B 站自动字幕，有错字）' if k == 's' else ''}\n" + t
+            s = f"\n\n######## {e['id']}\n栏目：{e['s']}　标题：{e['t']}　日期：{e.get('d', '不详')}{'　（自动语音转写，有错字，没有标出说话人）' if k == 's' else ''}\n" + t
             for l in s.splitlines(keepends=True):
                 if len(cur) + len(l) > PART: parts.append(cur); cur = ''
                 cur += l
@@ -107,7 +107,8 @@ elif cmd == 'check':
     print(f'{len(want) - len(bad)}/{len(want)} 期通过' + ('' if bad else '，全部通过')); sys.exit(bool(bad))
 elif cmd == 'merge':
     S = load(OUT, {}); add = skip = 0
-    for p in sorted((W / 'out').glob('*.json')):
+    for p in [W / f'out/{b}.json' for b in sys.argv[2:]] or sorted((W / 'out').glob('*.json')):
+        if not p.exists(): print('没写出来', p.stem); continue
         want, got, bad = check(p.stem)
         for i in want:
             if i in bad: skip += 1; print('没合并', p.stem, i, bad[i][0])
